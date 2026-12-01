@@ -59,14 +59,24 @@ jobs:
       - run: quack-sdk-gen/test-python.sh
       - run: quack-sdk-gen/test-typescript.sh
 
+  reuse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "reuse==5.*"
+      - run: reuse lint
+
   ci:
-    needs: [rust, proto, openapi, sdk]
+    needs: [rust, proto, openapi, reuse, sdk]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - name: all required jobs passed
         if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
         run: |
-          echo "rust=${{ needs.rust.result }} proto=${{ needs.proto.result }} openapi=${{ needs.openapi.result }} sdk=${{ needs.sdk.result }}"
+          echo "rust=${{ needs.rust.result }} proto=${{ needs.proto.result }} openapi=${{ needs.openapi.result }} reuse=${{ needs.reuse.result }} sdk=${{ needs.sdk.result }}"
           exit 1
-      - run: echo "rust=${{ needs.rust.result }} proto=${{ needs.proto.result }} openapi=${{ needs.openapi.result }} sdk=${{ needs.sdk.result }}"
+      - run: echo "rust=${{ needs.rust.result }} proto=${{ needs.proto.result }} openapi=${{ needs.openapi.result }} reuse=${{ needs.reuse.result }} sdk=${{ needs.sdk.result }}"
